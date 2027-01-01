@@ -1,0 +1,41 @@
+#!/bin/sh
+# Coflag commit-msg hook.
+# - Adds a "Coflag:" trailer when you have set a level for your next commits:
+#     git config coflag.level draft        (none|idea|edit|draft|gen)
+#     git config coflag.model "model-name" (optional)
+#   or per commit:  COFLAG=draft COFLAG_MODEL="model-name" git commit ...
+# - Rejects a trailer with an unknown level.
+# - If the repo sets `git config coflag.require true`, a commit without a
+#   Coflag trailer is stopped with a hint. Use "Coflag: none" for no AI.
+msg="$1"
+level="${COFLAG:-$(git config --get coflag.level 2>/dev/null)}"
+model="${COFLAG_MODEL:-$(git config --get coflag.model 2>/dev/null)}"
+require="$(git config --bool --get coflag.require 2>/dev/null)"
+
+existing=$(git interpret-trailers --parse "$msg" | grep -i '^coflag:' | head -n1)
+if [ -n "$existing" ]; then
+  lv=$(printf '%s' "$existing" | sed -E 's/^[Cc][Oo][Ff][Ll][Aa][Gg]:[[:space:]]*([A-Za-z]+).*/\1/' | tr 'A-Z' 'a-z')
+  case $lv in none|idea|edit|draft|gen) exit 0;; esac
+  echo "coflag: unknown level '$lv'. Use none, idea, edit, draft or gen." >&2
+  exit 1
+fi
+
+if [ -n "$level" ]; then
+  case $level in none|idea|edit|draft|gen) ;; *)
+    echo "coflag: coflag.level '$level' is not one of none, idea, edit, draft, gen." >&2; exit 1;; esac
+  value="$level"
+  if [ -n "$model" ]; then
+    model=$(printf '%s' "$model" | tr -cd 'A-Za-z0-9 ./+-' | cut -c1-40)
+    value="$level; model=$model"
+  fi
+  git interpret-trailers --in-place --if-exists doNothing --trailer "Coflag: $value" "$msg"
+  exit 0
+fi
+
+if [ "$require" = "true" ]; then
+  echo "coflag: this repo asks every commit to say how much AI helped." >&2
+  echo "  Add a line like:  Coflag: edit; model=model-name   (or Coflag: none)" >&2
+  echo "  or set it once:   git config coflag.level edit" >&2
+  exit 1
+fi
+exit 0

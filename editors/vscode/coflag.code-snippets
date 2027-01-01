@@ -1,0 +1,17 @@
+{
+  "Coflag trailer": {
+    "prefix": "coflag",
+    "body": ["Coflag: ${1|none,idea,edit,draft,gen|}${2:; model=${3:model-name}}"],
+    "description": "Commit trailer: how much AI helped"
+  },
+  "Coflag text tag": {
+    "prefix": "aiflag",
+    "body": ["⚑ AI:${1|none,idea,edit,draft,gen|}${2: (${3:model-name})}"],
+    "description": "Inline text tag: how much AI helped"
+  },
+  "Coflag meta tag": {
+    "prefix": "coflagmeta",
+    "body": ["<meta name=\"coflag\" content=\"${1|none,idea,edit,draft,gen|}${2:; model=${3:model-name}}\">"],
+    "description": "HTML meta tag for blogs and docs"
+  }
+}

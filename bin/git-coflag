@@ -1,0 +1,38 @@
+#!/bin/sh
+# git coflag — say how much AI helped, from the command line.
+#   git coflag install          install the commit-msg hook in this repo
+#   git coflag set LEVEL [MODEL] use LEVEL (and MODEL) for your next commits
+#   git coflag clear            stop adding a trailer automatically
+#   git coflag amend LEVEL [MODEL]  add or replace the trailer on the last commit
+#   git coflag show             print the level of the last commit
+# LEVEL is one of: none idea edit draft gen
+set -e
+here=$(cd "$(dirname "$0")/.." && pwd)
+valid() { case $1 in none|idea|edit|draft|gen) return 0;; esac
+  echo "git coflag: level must be none, idea, edit, draft or gen" >&2; exit 2; }
+clean() { printf '%s' "$1" | tr -cd 'A-Za-z0-9 ./+-' | cut -c1-40; }
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case $cmd in
+  install)
+    hookdir=$(git rev-parse --git-path hooks)
+    if [ -e "$hookdir/commit-msg" ] && ! grep -q 'Coflag commit-msg hook' "$hookdir/commit-msg"; then
+      echo "git coflag: $hookdir/commit-msg already exists; add hooks/commit-msg to it by hand." >&2; exit 1; fi
+    mkdir -p "$hookdir"; cp "$here/hooks/commit-msg" "$hookdir/commit-msg"; chmod +x "$hookdir/commit-msg"
+    echo "Installed the Coflag hook in $hookdir";;
+  set)
+    valid "$1"; git config coflag.level "$1"
+    if [ -n "$2" ]; then git config coflag.model "$(clean "$2")"; else git config --unset coflag.model 2>/dev/null || true; fi
+    echo "Next commits get: Coflag: $1${2:+; model=$(clean "$2")}";;
+  clear)
+    git config --unset coflag.level 2>/dev/null || true; git config --unset coflag.model 2>/dev/null || true
+    echo "Coflag trailer no longer added automatically";;
+  amend)
+    valid "$1"; v="$1"; [ -n "$2" ] && v="$1; model=$(clean "$2")"
+    tmp=$(mktemp); git log -1 --format=%B > "$tmp"
+    git interpret-trailers --in-place --if-exists replace --trailer "Coflag: $v" "$tmp"
+    COFLAG= git -c coflag.level= commit --amend --quiet --file "$tmp"; rm -f "$tmp"
+    echo "Last commit now says: Coflag: $v";;
+  show)
+    git log -1 --format=%B | sh "$here/scripts/coflag-scan.sh" || echo "no Coflag mark";;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//';;
+esac

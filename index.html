@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coflag AI flag set</title>
+<meta name="claude:search" content="A design kit for Coflag, an original flag icon that shows how much AI helped make a piece of work, in five levels from no AI to fully generated. It has a badge builder with a plain-text slot for the model name, copy-paste snippets for Markdown, HTML, commit trailers and plain text, and a usage guide. It also offers a commit hook, a GitHub Action and contributing-guide text. Teal and white, like a style guide or brand kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1716);--ink:light-dark(#10201e,#e6f1ef);--soft:light-dark(#4a5c59,#a9bcb8);--teal:#0B6E66;--teal2:#14857B;--slot:#3B4048;--line:light-dark(#d6e2e0,#24312f);--panel:light-dark(#eef5f4,#162321);--acc:light-dark(#0B6E66,#5fd3c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(40px,6vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800}
+h3{font-size:19px;font-weight:600;line-height:1.25}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0;padding:12px 14px;background:var(--panel);border-radius:8px;border:1px solid var(--line)}
+pre code{font-size:14px}
+.hero{background:var(--teal);color:#fff}
+.hero p{color:#e3f4f1;font-size:19px}
+.hero a{color:#fff}
+.flags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2vw,28px);margin-top:28px}
+.flags figure{margin:0;text-align:center}
+.flags svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
+.flags b{display:block;font-size:clamp(14px,1.8vw,19px);margin-top:8px}
+.flags small{display:block;color:#cfe9e5;font-size:clamp(13px,1.5vw,15px)}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:28px;font-size:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.lv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;padding:0;border:0}
+.lv label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.lv input{position:absolute;opacity:0;pointer-events:none}
+.lv label:has(input:checked){background:var(--teal);color:#fff;border-color:var(--teal)}
+.lv label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.lv svg{width:28px;height:28px}
+.field{display:block;font-weight:600;margin-bottom:6px}
+input[type=text]{width:100%;max-width:420px;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+.preview{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px;border-radius:12px;background:var(--panel);margin:18px 0}
+.preview .big svg{width:56px;height:56px;display:block}
+.preview .badge{overflow-x:auto;max-width:100%}
+.preview .badge svg{display:block;height:28px;width:auto}
+.snips{display:grid;gap:14px}
+.snip{display:grid;gap:6px}
+.snip .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.snip .h span{font-weight:600}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--teal);background:var(--bg);color:var(--acc);cursor:pointer}
+button.main{background:var(--teal);color:#fff}
+.levels{display:grid;gap:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:56px minmax(0,9em) minmax(0,1fr) minmax(0,8em);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row svg{width:48px;height:48px;display:block}
+.row .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:640px){.row{grid-template-columns:48px minmax(0,1fr)}.row .m,.row .bar{grid-column:2}}
+.sizes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.sw{border-radius:12px;padding:18px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.sw.l{background:#fff;color:#10201e;border:1px solid var(--line)}.sw.d{background:#141617;color:#e6f1ef}
+.sw p{width:100%;margin:0 0 4px;font-size:14px}
+.sw .txt{width:100%;font-size:16px}
+.sw .txt svg{width:1.1em;height:1.1em;vertical-align:-.18em}
+@media(max-width:600px){.sizes{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.steps li>span{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps p{margin:0}
+.deep{background:var(--teal);color:#fff}
+.deep p,.deep li{color:#e3f4f1}
+.deep a{color:#fff}
+.deep ul{padding-left:1.1em;margin:0;display:grid;gap:8px;max-width:70ch}
+.src{display:grid;gap:12px;padding:0;list-style:none;margin:0}
+.src li{padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.src b{display:block}
+.files{columns:2 260px;gap:28px;padding-left:1.1em;margin:0}
+.files li{margin-bottom:6px;break-inside:avoid}
+.note{font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>Coflag</h1>
+    <p>A flag that fills up with how much AI helped. One mark for commits, comments, blogs and docs, in five levels, with a plain-text slot for the model. Draft spec v0.1, free to use. Code, icons and feedback on <a href="https://github.com/Girish011/coflag">GitHub</a>.</p>
+    <div class="flags" id="heroFlags"></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#make">Make yours</a><a href="#levels">Levels</a><a href="#sizes">Small sizes</a><a href="#use">Where to use it</a><a href="#help">Adopt it</a><a href="#unicode">Real emoji?</a><a href="#exists">What exists</a><a href="#files">Files</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="make">
+  <div class="wrap grid2">
+    <div>
+      <h2>Make your flag and copy it</h2>
+      <p>Pick how much AI was involved, add the model if you want to name it, then copy the form that fits where you're posting.</p>
+      <span class="field" id="lvLabel">How much AI helped</span>
+      <fieldset class="lv" id="lv" aria-labelledby="lvLabel"></fieldset>
+      <label class="field" for="model">Model used (optional)</label>
+      <input type="text" id="model" maxlength="40" placeholder="for example model-name 2.1" autocomplete="off">
+      <div class="hint">Plain text only: letters, numbers, spaces, dot, dash, slash and plus. No logos or brand colours, ever.</div>
+      <div class="preview" aria-live="polite">
+        <div class="big" id="pvIcon"></div>
+        <div class="badge" id="pvBadge"></div>
+      </div>
+      <p class="note" id="pvMeaning"></p>
+    </div>
+    <div class="snips" id="snips"></div>
+  </div>
+</section>
+
+<section class="band" id="levels" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Five levels, one rule: pick the highest that applies</h2>
+    <p>The flag's fill is by area, so a half-filled flag means AI did about half the work. Level 0 exists so people can say "none" with the same mark, without it being a badge of shame for anyone else.</p>
+    <div class="levels" id="lvRows"></div>
+  </div>
+</section>
+
+<section class="band" id="sizes">
+  <div class="wrap">
+    <h2>Readable at 16 px, on light and dark</h2>
+    <p>The teal tile keeps white-on-teal contrast at 6.1 to 1 on any background. For inline text there is a one-colour version that takes the text colour.</p>
+    <div class="sizes">
+      <div class="sw l" id="swL"></div>
+      <div class="sw d" id="swD"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="use" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Where to use it</h2>
+    <div class="grid2">
+      <div>
+        <h3>Commits</h3>
+        <p>One trailer line, next to whatever your project already asks for. Coflag adds the "how much"; the Linux kernel's Assisted-by or a Co-authored-by line already say "which tool".</p>
+<pre><code>Fix rounding in invoice totals
+
+Coflag: edit; model=model-name 2.1
+Assisted-by: agent-name:model-name-2.1</code></pre>
+        <h3 style="margin-top:22px">Pull requests, issues and comments</h3>
+        <p>Start or end with the text form. It reads fine even where images don't load.</p>
+<pre><code>⚑ AI:draft (model-name 2.1) — I reviewed and tested every change.</code></pre>
+      </div>
+      <div>
+        <h3>Blogs and docs</h3>
+        <p>The badge under the title for readers, and the meta tag in the page head so tools and search can read it.</p>
+<pre><code>&lt;meta name="coflag" content="idea; model=model-name 2.1"&gt;</code></pre>
+        <h3 style="margin-top:22px">READMEs and chat apps</h3>
+        <p>A README badge for the repo's overall AI use. In Slack or Discord, an admin can upload the 128 px PNGs as custom emoji named coflag-none to coflag-gen, so people can type :coflag-draft: today.</p>
+        <h3 style="margin-top:22px">Where you can't type ⚑</h3>
+        <p>Use square brackets: <code>[AI:draft]</code> or <code>[AI:draft model=model-name]</code>. Same meaning, pure ASCII.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="help">
+  <div class="wrap">
+    <h2>Adopt it in four small steps</h2>
+    <p>Coflag only works if it costs nothing to use. Each step below takes a minute, and each one helps the mark spread.</p>
+    <ol class="steps">
+      <li><span>1</span><div><h3>Use it in your own commits and posts</h3><p>Add <code>Coflag: edit</code> to a commit message, or <code>⚑ AI:edit</code> to a comment. Or install the git command and set it once: <code>git coflag install</code>, then <code>git coflag set edit</code>.</p></div></li>
+      <li><span>2</span><div><h3>Add it to your project's contributing guide</h3><p>Paste the <a href="https://github.com/Girish011/coflag/blob/main/docs/contributing-snippet.md">ready-made section</a>. It sits next to any trailer you already ask for, such as Assisted-by.</p></div></li>
+      <li><span>3</span><div><h3>Label pull requests automatically</h3><p>Copy the <a href="https://github.com/Girish011/coflag/blob/main/examples/coflag-workflow.yml">example workflow</a>. The Action labels each PR coflag:LEVEL and can require a mark. It never runs the PR's code.</p></div></li>
+      <li><span>4</span><div><h3>Tell us what's missing</h3><p>The levels are a first draft. <a href="https://github.com/Girish011/coflag/issues">Open an issue</a> if they don't fit your work.</p></div></li>
+    </ol>
+    <p class="note" style="margin-top:16px">Coflag is an honest self-declaration, not proof. For signed provenance of images and video, use C2PA Content Credentials alongside it.</p>
+  </div>
+</section>
+
+<section class="band deep" id="unicode">
+  <div class="wrap grid2">
+    <div>
+      <h2>Can it become a real emoji?</h2>
+      <p>Not as a flag, and not soon. Unicode's emoji proposal page, read on Dec 24 2026, says:</p>
+    </div>
+    <ul>
+      <li>It no longer accepts proposals for flags, and it turns down emoji containing text, logos or brands. So the flag and the model variants can't go to Unicode as they are.</li>
+      <li>Proposals need evidence of high worldwide use from Google Search, Trends and Books Ngram. Petitions and hashtags don't count.</li>
+      <li>Submissions open once a year; the 2026 window closed on July 31 and the next opens in 2027. Accepted emoji then take more time to reach phones.</li>
+      <li>The realistic path: use ⚑ (U+2691, already in every font) plus text now, build measurable use, and only then consider proposing a single text-free symbol.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="exists">
+  <div class="wrap">
+    <h2>What already exists, and how Coflag differs</h2>
+    <p>Nothing common today shows how much AI helped in a form people can type in a commit or a comment. Coflag doesn't copy any of these marks.</p>
+    <ul class="src">
+      <li><b>Sparkles ✨</b>Used across products for AI features. Nielsen Norman Group found it has no settled meaning and none of its study participants linked it to AI. <a href="https://www.nngroup.com/articles/ai-sparkles-icon-problem/">nngroup.com</a></li>
+      <li><b>Content Credentials "CR" pin (C2PA)</b>A small pin with the letters CR showing signed provenance data, including whether generative AI was used. Great for media files; not something you type in a comment. <a href="https://c2pa.org/introducing-official-content-credentials-icon/">c2pa.org</a></li>
+      <li><b>Not By AI badges</b>Mark work that is more than 90% human-made; may not be altered or recoloured. Only says "not AI", with no levels. <a href="https://www.gigazine.net/gsc_news/en/20230317-not-by-ai-badges">gigazine.net</a></li>
+      <li><b>IBM AI Attribution Toolkit (May 2025)</b>Generates written attribution statements covering how much the human did, what the AI contributed and who reviewed it. Text statements, no icon. <a href="https://www.research.ibm.com/blog/AI-attribution-toolkit">research.ibm.com</a></li>
+      <li><b>Linux kernel Assisted-by tag</b>Commit trailer naming the agent and model, for example Assisted-by: AGENT_NAME:MODEL_VERSION. Says which tool, not how much. <a href="https://docs.kernel.org/7.2/process/coding-assistants.html">docs.kernel.org</a></li>
+      <li><b>Apache draft conventions</b>Discusses authored-by, co-authored-by for the AI tool, and a proposed ai-assisted-by trailer; unofficial and project by project. <a href="https://rai.apache.org/authored-by-tags.html">rai.apache.org</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="files" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>What's in the repo</h2>
+    <p>Everything is in <a href="https://github.com/Girish011/coflag">Girish011/coflag</a>. Icons and spec are CC0; scripts are MIT.</p>
+    <ul class="files">
+      <li><b>emoji</b>: 24 × 24 teal tile icons, five levels</li>
+      <li><b>emoji-mono</b>: one-colour icons that take the text colour</li>
+      <li><b>badge</b>: badges with and without the model slot</li>
+      <li><b>flag</b>: large banner artwork</li>
+      <li><b>png</b>: icons at 16, 24, 32, 64, 128 and 512 px, badges and banner at 2×</li>
+      <li><b>README.md</b>: the spec, levels and usage</li>
+      <li><b>tools/build.py</b>: regenerates every file</li>
+      <li><b>bin/git-coflag and hooks/commit-msg</b>: adds the Coflag line to commits, and can require it</li>
+      <li><b>action.yml</b> and <b>examples/coflag-workflow.yml</b>: GitHub Action that labels PRs coflag:LEVEL</li>
+      <li><b>docs</b>: contributing-guide section and PR template section, ready to paste</li>
+      <li><b>editors/vscode</b>: snippets for the trailer, text tag and meta tag</li>
+      <li><b>tests/run.sh</b>: 25 checks for the scanner, hook, git command and Action script</li>
+    </ul>
+    <p class="note" style="margin-top:16px">Colours: tile #0B6E66, level segment #14857B, model slot #3B4048. "model-name" in the examples is a placeholder.</p>
+  </div>
+</section>
+
+<script>
+{
+const LV=[
+ {k:"none",f:0,  name:"No AI",       word:"none",     m:"Made by people; no AI beyond spell-check level tools"},
+ {k:"idea",f:.25,name:"AI ideas",    word:"ideas",    m:"AI helped with ideas, research or outline; a person wrote it"},
+ {k:"edit",f:.5, name:"AI edited",   word:"edited",   m:"A person wrote it; AI reviewed, edited or polished it"},
+ {k:"draft",f:.75,name:"AI drafted", word:"drafted",  m:"AI wrote the first draft; a person reworked and checked it"},
+ {k:"gen",f:1,   name:"AI generated",word:"generated",m:"AI produced it; a person prompted and checked it"}];
+const TEAL="#0B6E66",TEAL2="#14857B",SLOT="#3B4048";
+const PEN="M8 4 L19.5 5.5 L19.5 11.5 L8 13 Z";
+let cid=0;
+const areaT=a=>a>=1?1:(9-Math.sqrt(81-45*a))/3;
+function glyph(f,c,eo){
+  eo=eo??.35;cid++;const id="cf"+cid,w=11.5*areaT(f);
+  let s=`<path d="M7 3.2V20.8" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`+
+  `<path d="${PEN}" fill="${c}" fill-opacity="${f>0?eo:.12}" stroke="${c}" stroke-opacity="${eo}" stroke-width=".8" stroke-linejoin="round"/>`;
+  if(f>0)s+=`<clipPath id="${id}"><rect x="7" y="3" width="${(w+1).toFixed(3)}" height="11"/></clipPath><path d="${PEN}" fill="${c}" stroke="${c}" stroke-width=".8" stroke-linejoin="round" clip-path="url(#${id})"/>`;
+  else s+=`<path d="${PEN}" fill="none" stroke="${c}" stroke-width="1.1" stroke-linejoin="round"/>`;
+  return s;
+}
+const tile=(f,t)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="${t}"><title>${t}</title><rect x=".5" y=".5" width="23" height="23" rx="5.5" fill="${TEAL}"/>${glyph(f,"#FFFFFF")}</svg>`;
+const mono=(f,t)=>`<svg viewBox="0 0 24 24" role="img" aria-label="${t}">${glyph(f,"currentColor",.3)}</svg>`;
+const cv=document.createElement("canvas").getContext("2d");
+const tw=(s,b)=>{cv.font=(b?"bold ":"")+"11px 'DejaVu Sans',Verdana,Geneva,sans-serif";return Math.ceil(cv.measureText(s).width)};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function badge(l,model){
+  const aw=22+tw("AI",1)+8,b=l.word,bw=tw(b)+12;let tot=aw+bw;
+  let body=`<rect width="${aw}" height="20" fill="${TEAL}"/><g transform="translate(3,1) scale(.75)">${glyph(l.f,"#FFFFFF")}</g><text x="23" y="14" fill="#fff" font-weight="bold" textLength="${tw("AI",1)}">AI</text><rect x="${aw}" width="${bw}" height="20" fill="${TEAL2}"/><text x="${aw+6}" y="14" fill="#fff" textLength="${tw(b)}">${b}</text>`;
+  if(model){const mw=tw(model)+12;body+=`<rect x="${tot}" width="${mw}" height="20" fill="${SLOT}"/><text x="${tot+6}" y="14" fill="#fff" textLength="${tw(model)}">${esc(model)}</text>`;tot+=mw}
+  const t=esc("Coflag: "+l.name+(model?", "+model:""));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tot}" height="20" viewBox="0 0 ${tot} 20" role="img" aria-label="${t}"><title>${t}</title><clipPath id="r"><rect width="${tot}" height="20" rx="4"/></clipPath><g clip-path="url(#r)" font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">${body}</g></svg>`;
+}
+const $=i=>document.getElementById(i);
+$("heroFlags").innerHTML=LV.map(l=>`<figure>${tile(l.f,"Coflag: "+l.name).replace('width="24" height="24"','')}<b>AI:${l.k}</b><small>${l.name}</small></figure>`).join("");
+$("lv").innerHTML=LV.map((l,i)=>`<label><input type="radio" name="lv" id="lv-${l.k}" value="${i}"${i==3?" checked":""}>${tile(l.f,l.name).replace('width="24" height="24"','')}${l.k}</label>`).join("");
+$("lvRows").innerHTML=LV.map((l,i)=>`<div class="row">${tile(l.f,l.name).replace('width="24" height="24"','')}<div><b>${i} · ${l.name}</b><br><code>⚑ AI:${l.k}</code></div><div class="m">${l.m}</div><div class="bar" aria-hidden="true"><i style="width:${l.f*100}%"></i></div></div>`).join("");
+const sw=dark=>`<p>${dark?"Dark":"Light"} background, actual sizes 16, 20, 24, 32 px</p>`+LV.map(l=>[16,20,24,32].map(s=>tile(l.f,l.name).replace('width="24" height="24"',`width="${s}" height="${s}"`)).join("")).join('<span style="width:10px"></span>')+`<div class="txt">Inline text: ${mono(.75,"AI drafted")} AI:draft, reviewed by me.</div>`;
+$("swL").innerHTML=sw(0);$("swD").innerHTML=sw(1);
+
+const SN=[["text","Plain text (comments, posts)"],["ascii","ASCII fallback"],["trailer","Commit trailer"],["mdShields","Markdown badge that works today (shields.io)"],["mdHost","Markdown badge (hosted icons)"],["html","HTML"],["meta","Blog meta tag"],["svg","Badge SVG code"]];
+$("snips").innerHTML=SN.map(([k,t])=>`<div class="snip"><div class="h"><span>${t}</span><button type="button" data-k="${k}" aria-label="Copy ${t}">Copy</button></div><pre><code id="s-${k}"></code></pre></div>`).join("");
+const sh=s=>encodeURIComponent(s.replace(/-/g,"--").replace(/_/g,"__"));
+let cur={};
+function render(){
+  const i=+(document.querySelector('input[name=lv]:checked')?.value??3),l=LV[i];
+  const model=($("model").value||"").replace(/[^A-Za-z0-9 .\-\/+]/g,"").trim().slice(0,40);
+  const host="https://girish011.github.io/coflag/badge/";
+  const alt="Coflag: "+l.name+(model?", "+model:"");
+  cur={
+    text:"⚑ AI:"+l.k+(model?" ("+model+")":""),
+    ascii:"[AI:"+l.k+(model?" model="+model:"")+"]",
+    trailer:"Coflag: "+l.k+(model?"; model="+model:""),
+    mdShields:"!["+alt+"](https://img.shields.io/badge/"+(model?sh("AI "+l.word)+"-"+sh(model)+"-3B4048?labelColor=0B6E66":sh("AI")+"-"+sh(l.word)+"-14857B?labelColor=0B6E66")+")",
+    mdHost:"!["+alt+"]("+host+"coflag-"+l.k+".svg)",
+    html:'<img src="'+host+"coflag-"+l.k+'.svg" alt="'+alt+'" height="20">',
+    meta:'<meta name="coflag" content="'+l.k+(model?"; model="+model:"")+'">',
+    svg:badge(l,model)
+  };
+  for(const [k] of SN)$("s-"+k).textContent=cur[k];
+  $("pvIcon").innerHTML=tile(l.f,l.name).replace('width="24" height="24"','');
+  $("pvBadge").innerHTML=cur.svg;
+  $("pvMeaning").textContent=l.name+": "+l.m+".";
+}
+$("lv").addEventListener("change",render);
+$("model").addEventListener("input",render);
+$("snips").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1500)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents($("s-"+b.dataset.k));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, press copy"};
+  try{navigator.clipboard.writeText(cur[b.dataset.k]).then(done,sel)}catch(_){sel()}
+});
+document.addEventListener("DOMContentLoaded",render);
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

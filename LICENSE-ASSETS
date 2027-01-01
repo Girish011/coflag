@@ -1,0 +1,15 @@
+Coflag icons, badges, artwork and specification
+
+The files in emoji/, emoji-mono/, badge/, flag/, png/, the specification in
+README.md and the docs/ text are dedicated to the public domain under
+CC0 1.0 Universal.
+
+To the extent possible under law, the author has waived all copyright and
+related or neighboring rights to these works. You can copy, modify,
+distribute and use them, even for commercial purposes, all without asking
+permission.
+
+Full legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Scripts and code (bin/, hooks/, scripts/, tests/, tools/, action.yml,
+index.html) are licensed separately under the MIT License in LICENSE.

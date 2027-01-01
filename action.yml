@@ -1,0 +1,32 @@
+name: Coflag
+description: Label pull requests with how much AI helped (none, idea, edit, draft, gen), read from Coflag marks in commits and the PR description.
+branding:
+  icon: flag
+  color: green
+inputs:
+  github-token:
+    description: Token with pull-requests and issues write access
+    default: ${{ github.token }}
+  require:
+    description: Fail the check when the PR has no Coflag mark at all ("true" or "false")
+    default: "false"
+  label:
+    description: Add a coflag:LEVEL label to the PR ("true" or "false")
+    default: "true"
+outputs:
+  level:
+    description: The highest Coflag level found, or empty
+    value: ${{ steps.scan.outputs.level }}
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        COFLAG_REQUIRE: ${{ inputs.require }}
+        COFLAG_LABEL: ${{ inputs.label }}
+        COFLAG_HOME: ${{ github.action_path }}
+      run: bash "$COFLAG_HOME/scripts/coflag-pr.sh"
