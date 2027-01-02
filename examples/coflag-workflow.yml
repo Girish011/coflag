@@ -1,10 +1,13 @@
 # Copy to .github/workflows/coflag.yml in your repository.
-# pull_request_target is used so PRs from forks can be labelled too. It is safe
-# here because the action never checks out or runs the PR's code; it only reads
-# the PR description and commit messages through the API.
+# The action only reads the PR description and commit messages through the API;
+# it never checks out or runs the PR's code.
+# Pull requests from forks get a read-only token, so there the label is skipped
+# with a warning; the summary and the require check still work. If your
+# organisation allows pull_request_target, you can use it instead to label fork
+# PRs too (GitHub blocks it on public repos by default).
 name: Coflag
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 permissions:
   contents: read

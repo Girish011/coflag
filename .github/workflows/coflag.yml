@@ -1,8 +1,7 @@
-# Coflag labels its own pull requests. pull_request_target checks out the
-# base branch (this repo's own code), never the pull request's code.
+# Coflag labels this repo's own pull requests, using the action in this repo.
 name: Coflag
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 permissions:
   contents: read

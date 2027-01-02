@@ -65,4 +65,14 @@ grep -q '1 of 2 commits' "$tmp/s" && ok || bad "summary: $(cat "$tmp/s")"
 printf '%s' '{"body":"","labels":[],"commits":[{"messageHeadline":"x","messageBody":""}]}' > "$tmp/pr2.json"
 PATH="$tmp/fake:$PATH" GH_LOG="$log" GH_FIXTURE="$tmp/pr2.json" PR_NUMBER=8 REPO=o/r COFLAG_REQUIRE=true COFLAG_HOME="$root" bash "$root/scripts/coflag-pr.sh" >/dev/null 2>&1 && bad "require should fail PR" || ok
 
+# labelling fails (read-only token on a fork PR): warn, don't fail
+cat > "$tmp/fake/gh" <<'GH'
+#!/usr/bin/env bash
+echo "$*" >> "$GH_LOG"
+if [ "$1 $2" = "pr view" ]; then cat "$GH_FIXTURE"; exit 0; fi
+exit 1
+GH
+out=$(PATH="$tmp/fake:$PATH" GH_LOG="$log" GH_FIXTURE="$tmp/pr.json" PR_NUMBER=9 REPO=o/r COFLAG_HOME="$root" bash "$root/scripts/coflag-pr.sh" 2>&1) && ok || bad "label failure should not fail the run"
+grep -q '::warning::' <<<"$out" && ok || bad "label failure should warn: $out"
+
 echo "$pass passed, $fail failed"; [ "$fail" = 0 ]
