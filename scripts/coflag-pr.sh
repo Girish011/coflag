@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Used by action.yml. Reads the PR description and commit messages through the
-# GitHub API (no checkout, so it is safe under pull_request_target), finds the
+# GitHub API (it never checks out or runs the PR's code), finds the
 # highest Coflag level, labels the PR and writes a short summary.
 set -euo pipefail
 : "${PR_NUMBER:?not a pull request event}" "${REPO:?}"
@@ -31,15 +31,20 @@ echo "level=$level" >> "${GITHUB_OUTPUT:-/dev/null}"
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 if [ "${COFLAG_LABEL:-true}" = "true" ]; then
+  # Pull requests from forks get a read-only token, so labelling can fail there.
+  # That is not an error: the summary and the require check still work.
+  warn() { echo "::warning::Coflag could not change labels ($1). This is normal for pull requests from forks."; }
   current=$(jq -r '.labels[].name' <<<"$data" | grep -E '^coflag:' || true)
   want=${level:+coflag:$level}
   for l in $current; do
-    [ "$l" = "$want" ] || gh pr edit "$PR_NUMBER" --repo "$REPO" --remove-label "$l" >/dev/null
+    if [ "$l" != "$want" ]; then
+      gh pr edit "$PR_NUMBER" --repo "$REPO" --remove-label "$l" >/dev/null 2>&1 || warn "remove $l"
+    fi
   done
   if [ -n "$want" ] && ! grep -qx "$want" <<<"$current"; then
     gh label create "$want" --repo "$REPO" --color 0B6E66 \
-      --description "Coflag: how much AI helped ($level)" --force >/dev/null
-    gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "$want" >/dev/null
+      --description "Coflag: how much AI helped ($level)" --force >/dev/null 2>&1 || true
+    gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "$want" >/dev/null 2>&1 || warn "add $want"
   fi
 fi
 
