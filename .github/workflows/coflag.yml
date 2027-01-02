@@ -1,0 +1,16 @@
+# Coflag labels its own pull requests. pull_request_target checks out the
+# base branch (this repo's own code), never the pull request's code.
+name: Coflag
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  coflag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
